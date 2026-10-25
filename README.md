@@ -50,12 +50,12 @@ and it is not the test that is wrong.
 ## What the three files are
 
 ```
-package.hocon    the dependency, and nothing else
+sysl.hocon       the dependency, and nothing else
 main.sysl        the program
 sysl.sum         the digest of what was fetched, written by the first run
 ```
 
-**A one-file program with no dependencies needs no `package.hocon`.** This one has it solely for the
+**A one-file program with no dependencies needs no `sysl.hocon`.** This one has it solely for the
 `dependencies` block — the manifest is optional, and the single-file case is the general case with
 nothing filled in.
 
