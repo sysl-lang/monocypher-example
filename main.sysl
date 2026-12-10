@@ -37,8 +37,8 @@ var bob_public: []u8 = [0; 32]
 x25519_public_key(alice_public, alice_secret)
 x25519_public_key(bob_public, bob_secret)
 
-print("alice sends her public key: ", hex(alice_public))
-print("bob sends his:               ", hex(bob_public))
+println("alice sends her public key: ", hex(alice_public))
+println("bob sends his:               ", hex(bob_public))
 
 // Each side reaches the same point from the other's public key and its own secret. Nobody watching
 // the channel saw either secret, and neither point above is enough to compute it.
@@ -48,15 +48,15 @@ var bob_point: []u8 = [0; 32]
 x25519(alice_point, alice_secret, bob_public)
 x25519(bob_point, bob_secret, alice_public)
 
-print("both reach the same point:   ", hex(alice_point))
-print("  and they agree:            ", alice_point == bob_point)
+println("both reach the same point:   ", hex(alice_point))
+println("  and they agree:            ", alice_point == bob_point)
 
 // A curve point is not a key -- its low bits are not uniformly distributed -- so it is hashed, and
 // the hash is what the cipher gets.
 var key: []u8 = [0; 32]
 
 blake2b(key, alice_point)
-print("hashed into a real key:      ", hex(key))
+println("hashed into a real key:      ", hex(key))
 
 // -- 2. the message is signed ---------------------------------------------------------------------
 
@@ -72,9 +72,9 @@ var signature: []u8 = [0; 64]
 
 ed25519_sign(signature, signing_key, message)
 
-print("")
-print("alice's verifying key:       ", hex(verifying_key))
-print("she signs the message:       ", hex(signature)[0..<32], "...")
+println("")
+println("alice's verifying key:       ", hex(verifying_key))
+println("she signs the message:       ", hex(signature)[0..<32], "...")
 
 // -- 3. and then sealed ---------------------------------------------------------------------------
 
@@ -88,23 +88,23 @@ var tag: []u8 = [0; 16]
 
 lock(cipher, tag, key, nonce, envelope, message)
 
-print("")
-print("what goes on the wire:       ", hex(cipher))
-print("  with the tag:              ", hex(tag))
-print("  and the envelope in clear: ", text(envelope))
+println("")
+println("what goes on the wire:       ", hex(cipher))
+println("  with the tag:              ", hex(tag))
+println("  and the envelope in clear: ", text(envelope))
 
 // -- 4. bob opens it ------------------------------------------------------------------------------
 
 var opened: []u8 = [0; 25]
 
-print("")
+println("")
 
 if !unlock(opened, tag, key, nonce, envelope, cipher) then
-    print("bob rejects it")
+    println("bob rejects it")
 elif !ed25519_check(signature, verifying_key, opened) then
-    print("bob decrypts it but it is not alice's")
+    println("bob decrypts it but it is not alice's")
 else
-    print("bob opens it:                ", text(opened))
+    println("bob opens it:                ", text(opened))
 
 // -- 5. and rejects one that was tampered with ----------------------------------------------------
 
@@ -112,19 +112,19 @@ var tampered = unhex(hex(cipher))
 
 tampered[0] = tampered[0] ^ 1
 
-print("")
+println("")
 
 if unlock(opened, tag, key, nonce, envelope, tampered) then
-    print("a flipped bit got through -- this should be unreachable")
+    println("a flipped bit got through -- this should be unreachable")
 else
-    print("one bit flipped in the ciphertext and bob rejects it")
+    println("one bit flipped in the ciphertext and bob rejects it")
 
 // Altering the envelope is caught too, and that is the part people forget: `ad` is authenticated
 // even though it travels in the clear.
 if unlock(opened, tag, key, nonce, "to:eve".bytes, cipher) then
-    print("a redirected envelope got through -- this should be unreachable")
+    println("a redirected envelope got through -- this should be unreachable")
 else
-    print("the envelope rewritten to eve and bob rejects that too")
+    println("the envelope rewritten to eve and bob rejects that too")
 
 // The secrets are wiped rather than left in memory for whatever reads the process next.
 wipe(key)
@@ -132,5 +132,5 @@ wipe(signing_key)
 wipe(alice_point)
 wipe(bob_point)
 
-print("")
-print("keys wiped:                  ", hex(key))
+println("")
+println("keys wiped:                  ", hex(key))
